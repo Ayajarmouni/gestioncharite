@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes Organisations — GestionCharité</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark" style="background: linear-gradient(135deg, #2e7d32, #43a047);">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/dashboard">
+            <i class="bi bi-heart-fill me-1"></i> GestionCharité
+        </a>
+        <div class="ms-auto">
+            <a href="/profil" class="btn btn-outline-light btn-sm me-2">
+                <i class="bi bi-person"></i> Profil
+            </a>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+
+    <!-- Messages -->
+    <div th:if="${param.created}" class="alert alert-success">
+        <i class="bi bi-check-circle me-1"></i>
+        Organisation soumise avec succès. En attente de validation par l'administrateur.
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">
+            <i class="bi bi-building me-2 text-success"></i> Mes Organisations
+        </h5>
+        <a href="/org/creer" class="btn btn-success btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> Nouvelle organisation
+        </a>
+    </div>
+
+    <!-- Aucune organisation -->
+    <div th:if="${#lists.isEmpty(organisations)}" class="text-center py-5 text-muted">
+        <i class="bi bi-building fs-1 d-block mb-2"></i>
+        Vous n'avez pas encore créé d'organisation.
+        <br>
+        <a href="/org/creer" class="btn btn-success mt-3">Créer une organisation</a>
+    </div>
+
+    <!-- Liste -->
+    <div class="row g-3" th:if="${!#lists.isEmpty(organisations)}">
+        <div class="col-md-6" th:each="org : ${organisations}">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h6 class="fw-bold mb-1" th:text="${org.nom}">Nom</h6>
+                        <!-- Badge statut -->
+                        <span th:switch="${org.statut.name()}">
+                            <span th:case="'APPROVED'" class="badge bg-success">Approuvée</span>
+                            <span th:case="'PENDING'"  class="badge bg-warning text-dark">En attente</span>
+                            <span th:case="'REJECTED'" class="badge bg-danger">Rejetée</span>
+                        </span>
+                    </div>
+                    <p class="text-muted small mb-2" th:text="${org.description}"></p>
+                    <p class="small mb-0">
+                        <i class="bi bi-geo-alt me-1"></i>
+                        <span th:text="${org.adresseLegale}"></span>
+                    </p>
+                </div>
+                <div class="card-footer bg-white border-0">
+                    <a th:href="@{/org/{id}(id=${org.id})}"
+                       class="btn btn-outline-success btn-sm me-1">
+                        <i class="bi bi-eye"></i> Voir
+                    </a>
+                    <a th:href="@{/org/{id}/modifier(id=${org.id})}"
+                       class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-pencil"></i> Modifier
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

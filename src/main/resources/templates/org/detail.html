@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Détail Organisation — GestionCharité</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark" style="background: linear-gradient(135deg, #2e7d32, #43a047);">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/dashboard">
+            <i class="bi bi-heart-fill me-1"></i> GestionCharité
+        </a>
+        <div class="ms-auto">
+            <a href="/org" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Mes Organisations
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4" style="max-width: 700px;">
+
+    <div th:if="${param.updated}" class="alert alert-success">
+        <i class="bi bi-check-circle me-1"></i> Organisation mise à jour avec succès.
+    </div>
+
+    <div class="card shadow-sm border-0">
+
+        <!-- En-tête avec statut -->
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+            <h5 class="fw-bold mb-0" th:text="${organisation.nom}">Nom</h5>
+
+            <!-- Badge statut — protégé contre null -->
+            <span th:if="${organisation.statut != null}">
+                <span th:if="${organisation.statut.name() == 'APPROVED'}" class="badge bg-success fs-6">
+                    <i class="bi bi-check-circle me-1"></i> Approuvée
+                </span>
+                <span th:if="${organisation.statut.name() == 'PENDING'}" class="badge bg-warning text-dark fs-6">
+                    <i class="bi bi-hourglass-split me-1"></i> En attente
+                </span>
+                <span th:if="${organisation.statut.name() == 'REJECTED'}" class="badge bg-danger fs-6">
+                    <i class="bi bi-x-circle me-1"></i> Rejetée
+                </span>
+            </span>
+            <span th:if="${organisation.statut == null}" class="badge bg-secondary fs-6">
+                Non défini
+            </span>
+        </div>
+
+        <div class="card-body p-4">
+
+            <!-- Logo si disponible -->
+            <div th:if="${organisation.logoUrl != null}" class="text-center mb-4">
+                <img th:src="${organisation.logoUrl}" height="80" alt="Logo" class="rounded">
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded">
+                        <div class="text-muted small mb-1">
+                            <i class="bi bi-geo-alt me-1"></i> Adresse légale
+                        </div>
+                        <div class="fw-semibold" th:text="${organisation.adresseLegale}">—</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded">
+                        <div class="text-muted small mb-1">
+                            <i class="bi bi-file-earmark-text me-1"></i> Numéro fiscal
+                        </div>
+                        <div class="fw-semibold" th:text="${organisation.numFiscal}">—</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded">
+                        <div class="text-muted small mb-1">
+                            <i class="bi bi-telephone me-1"></i> Contact principal
+                        </div>
+                        <div class="fw-semibold" th:text="${organisation.contactPrincipal}">—</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded">
+                        <div class="text-muted small mb-1">
+                            <i class="bi bi-calendar3 me-1"></i> Créée le
+                        </div>
+                        <div class="fw-semibold"
+                             th:text="${organisation.createdAt != null ? #temporals.format(organisation.createdAt, 'dd/MM/yyyy') : '—'}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12" th:if="${organisation.description != null and !#strings.isEmpty(organisation.description)}">
+                    <div class="p-3 bg-light rounded">
+                        <div class="text-muted small mb-1">
+                            <i class="bi bi-card-text me-1"></i> Description
+                        </div>
+                        <div th:text="${organisation.description}">—</div>
+                    </div>
+                </div>
+
+                <!-- Actions liées -->
+                <div class="col-12"
+                     th:if="${organisation.actions != null and !#lists.isEmpty(organisation.actions)}">
+                    <div class="p-3 bg-light rounded">
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-list-check me-1"></i> Actions de charité
+                        </div>
+                        <ul class="list-unstyled mb-0">
+                            <li th:each="action : ${organisation.actions}"
+                                class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                                <span th:text="${action.titre}">Titre</span>
+                                <span th:if="${action.statut != null}">
+                                    <span th:if="${action.statut.name() == 'ACTIVE'}"   class="badge bg-success">Active</span>
+                                    <span th:if="${action.statut.name() == 'ARCHIVEE'}" class="badge bg-secondary">Archivée</span>
+                                    <span th:if="${action.statut.name() == 'TERMINEE'}" class="badge bg-dark">Terminée</span>
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="card-footer bg-white border-0 pb-4 px-4">
+            <a th:href="@{/org/{id}/modifier(id=${organisation.id})}"
+               class="btn btn-outline-success">
+                <i class="bi bi-pencil me-1"></i> Modifier cette organisation
+            </a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
