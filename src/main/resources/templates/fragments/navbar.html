@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<nav th:fragment="navbar"
+     class="navbar navbar-expand-lg bg-white shadow-sm sticky-top"
+     style="border-bottom: 2px solid #e8f5e9;">
+
+    <div class="container">
+
+        <!-- ══════════════════════════════════
+             LOGO / BRAND
+        ══════════════════════════════════ -->
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" th:href="@{/}">
+            <div style="
+                width:36px; height:36px; border-radius:50%;
+                background: linear-gradient(135deg,#2e7d32,#66bb6a);
+                display:flex; align-items:center; justify-content:center;">
+                <i class="bi bi-heart-fill text-white" style="font-size:1rem;"></i>
+            </div>
+            <span style="color:#1b5e20; font-size:1.15rem; font-family:'Nunito',sans-serif;">
+                GestionCharité
+            </span>
+        </a>
+
+        <!-- ══════════════════════════════════
+             HAMBURGER (mobile)
+        ══════════════════════════════════ -->
+        <button class="navbar-toggler border-0" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- ══════════════════════════════════
+             COLLAPSE CONTENT
+        ══════════════════════════════════ -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+
+            <!-- Nav Links (gauche) -->
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link fw-semibold px-3"
+                       th:href="@{/actions}"
+                       th:classappend="${#request.requestURI == '/actions'} ? 'active text-success' : 'text-secondary'"
+                       th:text="#{nav.actions}">
+                        Actions
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-semibold px-3"
+                       th:href="@{/org}"
+                       th:classappend="${#request.requestURI.startsWith('/org')} ? 'active text-success' : 'text-secondary'"
+                       th:text="#{nav.organisations}">
+                        Organisations
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Droite : Langue + Notifs + User -->
+            <div class="d-flex align-items-center gap-2">
+
+                <!-- ── Switcher Langue ── -->
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-light border rounded-pill px-3 dropdown-toggle"
+                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-globe2 me-1"></i>
+                        <span th:text="${#locale.language == 'ar'} ? 'AR' : 'FR'">FR</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="min-width:140px;">
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center gap-2"
+                               th:href="@{/lang(lang='fr', redirect=${#request.requestURI})}">
+                                <span>🇫🇷</span> Français
+                                <i th:if="${#locale.language == 'fr'}"
+                                   class="bi bi-check-lg ms-auto text-success"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center gap-2"
+                               th:href="@{/lang(lang='ar', redirect=${#request.requestURI})}">
+                                <span>🇲🇦</span> العربية
+                                <i th:if="${#locale.language == 'ar'}"
+                                   class="bi bi-check-lg ms-auto text-success"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- ══════════════════════════════════
+                     NON CONNECTÉ
+                ══════════════════════════════════ -->
+                <div sec:authorize="isAnonymous()" class="d-flex align-items-center gap-2">
+                    <a th:href="@{/login}"
+                       class="btn btn-sm btn-outline-success rounded-pill px-3"
+                       th:text="#{nav.login}">Connexion</a>
+                    <a th:href="@{/register}"
+                       class="btn btn-sm btn-success rounded-pill px-3"
+                       th:text="#{nav.register}">S'inscrire</a>
+                </div>
+
+                <!-- ══════════════════════════════════
+                     CONNECTÉ
+                ══════════════════════════════════ -->
+                <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-2">
+
+                    <!-- 🔔 Cloche Notifications -->
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-light border rounded-circle position-relative"
+                                style="width:36px;height:36px;padding:0;"
+                                type="button" data-bs-toggle="dropdown"
+                                aria-expanded="false" id="notifDropdown">
+                            <i class="bi bi-bell" style="font-size:1rem;"></i>
+                            <!-- Badge nombre non lus -->
+                            <span th:if="${unreadNotifCount != null and unreadNotifCount > 0}"
+                                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                  style="font-size:0.6rem; padding:3px 5px;"
+                                  th:text="${unreadNotifCount}">3</span>
+                        </button>
+
+                        <!-- Panneau notifications -->
+                        <div class="dropdown-menu dropdown-menu-end shadow border-0 p-0"
+                             style="width:320px; border-radius:14px; overflow:hidden;">
+
+                            <!-- Header panneau -->
+                            <div class="d-flex align-items-center justify-content-between px-3 py-2"
+                                 style="background:#f8f9fa; border-bottom:1px solid #e9ecef;">
+                                <span class="fw-bold" style="font-size:0.9rem;" th:text="#{nav.notifications}">
+                                    Notifications
+                                </span>
+                                <a th:href="@{/notifications/markAllRead}"
+                                   class="text-success text-decoration-none"
+                                   style="font-size:0.78rem;" th:text="#{nav.markAllRead}">
+                                    Tout marquer lu
+                                </a>
+                            </div>
+
+                            <!-- Liste notifications -->
+                            <div style="max-height:300px; overflow-y:auto;">
+
+                                <!-- Si aucune notification -->
+                                <div th:if="${notifications == null or notifications.empty}"
+                                     class="text-center py-4 text-muted">
+                                    <i class="bi bi-bell-slash d-block mb-1" style="font-size:1.5rem;"></i>
+                                    <small th:text="#{nav.noNotifications}">Aucune notification</small>
+                                </div>
+
+                                <!-- Boucle notifications -->
+                                <a th:each="notif : ${notifications}"
+                                   th:href="@{/notifications/{id}/read(id=${notif.id})}"
+                                   class="dropdown-item d-flex gap-2 py-2 px-3 border-bottom"
+                                   th:classappend="${!notif.read} ? 'bg-light' : ''"
+                                   style="white-space:normal; text-decoration:none;">
+
+                                    <!-- Icône type -->
+                                    <div class="flex-shrink-0 mt-1">
+                                        <span th:if="${notif.type != null and notif.type.name() == 'EMAIL'}"
+                                              class="badge rounded-circle bg-primary p-1">
+                                            <i class="bi bi-envelope-fill" style="font-size:0.65rem;"></i>
+                                        </span>
+                                        <span th:if="${notif.type != null and notif.type.name() == 'PUSH'}"
+                                              class="badge rounded-circle bg-warning p-1">
+                                            <i class="bi bi-phone-fill" style="font-size:0.65rem;"></i>
+                                        </span>
+                                        <span th:if="${notif.type == null}"
+                                              class="badge rounded-circle bg-success p-1">
+                                            <i class="bi bi-bell-fill" style="font-size:0.65rem;"></i>
+                                        </span>
+                                    </div>
+
+                                    <div class="flex-grow-1">
+                                        <div class="fw-semibold text-dark" style="font-size:0.82rem;"
+                                             th:text="${notif.subject}">Titre notification</div>
+                                        <div class="text-muted" style="font-size:0.78rem;"
+                                             th:text="${notif.message}">Message...</div>
+                                        <div class="text-muted mt-1" style="font-size:0.72rem;">
+                                            <i class="bi bi-clock me-1"></i>
+                                            <span th:text="${#temporals.format(notif.sentDate,'dd/MM/yyyy HH:mm')}"></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Point non lu -->
+                                    <div th:if="${!notif.read}" class="flex-shrink-0 mt-2">
+                                        <span style="width:8px;height:8px;border-radius:50%;
+                                                     background:#2e7d32;display:inline-block;"></span>
+                                    </div>
+                                </a>
+                            </div>
+
+                            <!-- Footer : voir tout -->
+                            <div class="text-center py-2" style="border-top:1px solid #e9ecef; background:#f8f9fa;">
+                                <a th:href="@{/notifications}"
+                                   class="text-success text-decoration-none fw-semibold"
+                                   style="font-size:0.82rem;" th:text="#{nav.allNotifications}">
+                                    Voir toutes les notifications
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- /Cloche -->
+
+                    <!-- 👤 Menu utilisateur -->
+                    <div class="dropdown">
+                        <button class="btn btn-sm d-flex align-items-center gap-2 rounded-pill px-3 py-1"
+                                style="border:1.5px solid #e8f5e9; background:#f1f8f1;"
+                                type="button" data-bs-toggle="dropdown" aria-expanded="false">
+
+                            <!-- Avatar ou initiale -->
+                            <div style="
+                                width:28px; height:28px; border-radius:50%;
+                                background: linear-gradient(135deg,#2e7d32,#66bb6a);
+                                display:flex; align-items:center; justify-content:center;
+                                font-size:0.75rem; color:white; font-weight:700;">
+                                <span sec:authentication="name"
+                                      th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">U</span>
+                            </div>
+
+                            <span class="fw-semibold text-dark d-none d-md-inline"
+                                  style="font-size:0.88rem; max-width:100px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                                  sec:authentication="name">Utilisateur</span>
+
+                            <i class="bi bi-chevron-down text-muted" style="font-size:0.7rem;"></i>
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-1"
+                            style="border-radius:12px; min-width:190px; overflow:hidden;">
+
+                            <!-- Info user -->
+                            <li class="px-3 py-2" style="background:#f8f9fa;">
+                                <div class="fw-bold text-dark" style="font-size:0.85rem;"
+                                     sec:authentication="name">Utilisateur</div>
+                                <div class="text-muted" style="font-size:0.75rem;"
+                                     sec:authentication="principal.username">email@...</div>
+                            </li>
+                            <li><hr class="dropdown-divider my-0"></li>
+
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2 py-2"
+                                   th:href="@{/profil}">
+                                    <i class="bi bi-person-circle text-success"></i>
+                                    <span th:text="#{nav.profile}">Mon Profil</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2 py-2"
+                                   th:href="@{/notifications}">
+                                    <i class="bi bi-bell text-success"></i>
+                                    <span th:text="#{nav.notifications}">Notifications</span>
+                                    <span th:if="${unreadNotifCount != null and unreadNotifCount > 0}"
+                                          class="badge bg-danger rounded-pill ms-auto"
+                                          style="font-size:0.7rem;"
+                                          th:text="${unreadNotifCount}"></span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2 py-2"
+                                   th:href="@{/donations/history}">
+                                    <i class="bi bi-heart text-success"></i>
+                                    <span th:text="#{nav.myDonations}">Mes dons</span>
+                                </a>
+                            </li>
+
+                            <!-- Admin uniquement -->
+                            <li sec:authorize="hasAnyRole('SUPER_ADMIN','ADMIN_ORG')">
+                                <hr class="dropdown-divider my-0">
+                            </li>
+                            <li sec:authorize="hasRole('SUPER_ADMIN')">
+                                <a class="dropdown-item d-flex align-items-center gap-2 py-2"
+                                   th:href="@{/users}">
+                                    <i class="bi bi-gear text-secondary"></i>
+                                    <span th:text="#{nav.admin}">Administration</span>
+                                </a>
+                            </li>
+                            <li sec:authorize="hasAnyRole('SUPER_ADMIN','ADMIN_ORG')">
+                                <a class="dropdown-item d-flex align-items-center gap-2 py-2"
+                                   th:href="@{/org}">
+                                    <i class="bi bi-building text-success"></i>
+                                    <span>Organisations</span>
+                                </a>
+                            </li>
+
+                            <li><hr class="dropdown-divider my-0"></li>
+                            <li>
+                                <form th:action="@{/logout}" method="post">
+                                    <button type="submit"
+                                            class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger">
+                                        <i class="bi bi-box-arrow-right"></i>
+                                        <span th:text="#{nav.logout}">Déconnexion</span>
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                    <!-- /Menu utilisateur -->
+
+                </div>
+                <!-- /Connecté -->
+
+            </div>
+            <!-- /Droite -->
+
+        </div>
+        <!-- /Collapse -->
+    </div>
+</nav>
+
+<!-- ══════════════════════════════════
+     STYLES NAVBAR
+══════════════════════════════════ -->
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap');
+
+    .navbar { font-family: 'Nunito', sans-serif; }
+
+    .navbar-brand:hover { opacity: 0.88; }
+
+    /* Active nav link underline */
+    .nav-link.active {
+        border-bottom: 2px solid #2e7d32;
+        padding-bottom: calc(0.5rem - 2px);
+    }
+
+    /* Hover nav links */
+    .nav-link:hover { color: #2e7d32 !important; }
+
+    /* Dropdown items hover */
+    .dropdown-item:hover {
+        background: #e8f5e9;
+        color: #1b5e20;
+    }
+
+    /* Notifications scroll */
+    .dropdown-menu [style*="overflow-y:auto"]::-webkit-scrollbar { width: 4px; }
+    .dropdown-menu [style*="overflow-y:auto"]::-webkit-scrollbar-thumb {
+        background: #c8e6c9; border-radius: 4px;
+    }
+
+    /* RTL support */
+    [dir="rtl"] .navbar-nav { margin-right: 0 !important; margin-left: auto !important; }
+    [dir="rtl"] .dropdown-menu-end { right: auto !important; left: 0 !important; }
+    [dir="rtl"] .me-auto { margin-left: 0 !important; margin-right: auto !important; }
+    [dir="rtl"] .ms-auto { margin-right: 0 !important; margin-left: auto !important; }
+    [dir="rtl"] .gap-2 > * { direction: rtl; }
+</style>
+
+</body>
+</html>

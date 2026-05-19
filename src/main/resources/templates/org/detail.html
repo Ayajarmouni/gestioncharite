@@ -116,7 +116,7 @@
                         <ul class="list-unstyled mb-0">
                             <li th:each="action : ${organisation.actions}"
                                 class="d-flex justify-content-between align-items-center py-1 border-bottom">
-                                <span th:text="${action.titre}">Titre</span>
+                                <span th:text="${action.title}">Titre</span>
                                 <span th:if="${action.statut != null}">
                                     <span th:if="${action.statut.name() == 'ACTIVE'}"   class="badge bg-success">Active</span>
                                     <span th:if="${action.statut.name() == 'ARCHIVEE'}" class="badge bg-secondary">Archivée</span>

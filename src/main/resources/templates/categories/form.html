@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head><meta charset="UTF-8"><title>Form categorie</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"></head>
+<body class="bg-light">
+<div class="container py-4" style="max-width:680px;">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-bold" th:text="${category.id == null ? 'Nouvelle categorie' : 'Modifier categorie'}">Categorie</div>
+        <div class="card-body">
+            <form th:action="${category.id == null ? '/categories' : '/categories/' + category.id}" th:object="${category}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <div class="mb-3"><label class="form-label">Nom</label><input th:field="*{nom}" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label">Description</label><textarea th:field="*{description}" class="form-control" rows="3"></textarea></div>
+                <button class="btn btn-success" type="submit">Enregistrer</button>
+                <a th:href="@{/categories}" class="btn btn-outline-secondary">Annuler</a>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

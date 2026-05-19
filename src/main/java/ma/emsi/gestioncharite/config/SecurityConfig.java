@@ -37,10 +37,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/", "/login", "/register",
-                                "/css/**", "/js/**", "/images/**",
+                                "/css/*", "/js/", "/images/*",
                                 "/h2-console/**"
                         ).permitAll()
-                        .requestMatchers("/admin/**").hasRole("SUPER_ADMIN")
+                        .requestMatchers("/admin/**", "/users/**").hasRole("SUPER_ADMIN")
                         .requestMatchers("/org/**").hasAnyRole("ADMIN_ORG", "SUPER_ADMIN")
                         .anyRequest().authenticated()
                 )

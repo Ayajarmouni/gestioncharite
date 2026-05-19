@@ -1,23 +1,44 @@
 package ma.emsi.gestioncharite.controllers;
 
-import ma.emsi.gestioncharite.entities.User;
-import ma.emsi.gestioncharite.services.interfaces.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import ma.emsi.gestioncharite.entities.CharityAction;
+import ma.emsi.gestioncharite.entities.Donation;
+import ma.emsi.gestioncharite.entities.Organization;
+import ma.emsi.gestioncharite.entities.User;
+import ma.emsi.gestioncharite.repositories.CategoryRepository;
+import ma.emsi.gestioncharite.repositories.CharityActionRepository;
+import ma.emsi.gestioncharite.repositories.DonationRepository;
+import ma.emsi.gestioncharite.repositories.NotificationRepository;
+import ma.emsi.gestioncharite.repositories.OrganizationRepository;
+import ma.emsi.gestioncharite.repositories.UserRepository;
+import ma.emsi.gestioncharite.services.interfaces.UserService;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
-import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.math.BigDecimal;
+import java.security.Principal;
+import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
 public class AuthController {
 
     private final UserService userService;
+    private final UserRepository userRepository;
+    private final OrganizationRepository organizationRepository;
+    private final CharityActionRepository charityActionRepository;
+    private final CategoryRepository categoryRepository;
+    private final DonationRepository donationRepository;
+    private final NotificationRepository notificationRepository;
 
-    // ----------------------------------------------------------------
-    // PAGE LOGIN
-    // ----------------------------------------------------------------
     @GetMapping("/login")
     public String loginPage(@RequestParam(required = false) String error,
                             @RequestParam(required = false) String logout,
@@ -26,57 +47,76 @@ public class AuthController {
             model.addAttribute("errorMessage", "Email ou mot de passe incorrect.");
         }
         if (logout != null) {
-            model.addAttribute("logoutMessage", "Vous avez été déconnecté.");
+            model.addAttribute("logoutMessage", "Vous avez ete deconnecte.");
         }
-        return "auth/login"; // → templates/auth/login.html
+        return "auth/login";
     }
 
-    // ----------------------------------------------------------------
-    // PAGE REGISTER (affichage du formulaire)
-    // ----------------------------------------------------------------
     @GetMapping("/register")
     public String registerPage(Model model) {
         model.addAttribute("user", new User());
-        return "auth/register"; // → templates/auth/register.html
+        return "auth/register";
     }
 
-    // ----------------------------------------------------------------
-    // REGISTER (traitement du formulaire)
-    // ----------------------------------------------------------------
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("user") User user,
                            BindingResult result,
                            Model model) {
-
-        // 1. Vérifier les erreurs de validation (@Email, @NotBlank...)
         if (result.hasErrors()) {
             return "auth/register";
         }
 
-        // 2. Vérifier si l'email est déjà utilisé
         if (userService.existsByEmail(user.getEmail())) {
-            model.addAttribute("emailError", "Cet email est déjà utilisé.");
+            model.addAttribute("emailError", "Cet email est deja utilise.");
             return "auth/register";
         }
 
-        // 3. Sauvegarder (le mot de passe est hashé dans UserServiceImpl)
         userService.saveUser(user);
-
-        // 4. Rediriger vers login avec message de succès
         return "redirect:/login?registered=true";
     }
 
-    // ----------------------------------------------------------------
-    // PAGE D'ACCUEIL / DASHBOARD (après connexion)
-    // ----------------------------------------------------------------
     @GetMapping("/dashboard")
-    public String dashboard() {
-        return "dashboard"; // → templates/dashboard.html
+    public String dashboard(Model model, Principal principal) {
+        model.addAttribute("totalUsers", userRepository.count());
+        model.addAttribute("totalOrganizations", organizationRepository.count());
+        model.addAttribute("totalActions", charityActionRepository.count());
+        model.addAttribute("totalCategories", categoryRepository.count());
+        model.addAttribute("totalDonations", donationRepository.count());
+        model.addAttribute("totalNotifications", notificationRepository.count());
+
+        BigDecimal totalCollecte = donationRepository.findAll().stream()
+                .map(Donation::getAmount)
+                .filter(amount -> amount != null)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        model.addAttribute("totalCollecte", totalCollecte);
+
+        List<CharityAction> recentActions = charityActionRepository
+                .findAll(PageRequest.of(0, 5, Sort.by(Sort.Direction.DESC, "createdAt")))
+                .getContent();
+        model.addAttribute("recentActions", recentActions);
+
+        if (principal != null) {
+            userService.findByEmail(principal.getName()).ifPresent(user -> {
+                List<Organization> myOrganizations = organizationRepository.findByAdminId(user.getId());
+                List<Donation> myDonations = donationRepository.findByUserId(user.getId());
+                long unreadNotifications = notificationRepository.countByUserAndReadFalse(user);
+
+                BigDecimal myTotalDonations = myDonations.stream()
+                        .map(Donation::getAmount)
+                        .filter(amount -> amount != null)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+                model.addAttribute("currentUser", user);
+                model.addAttribute("myOrganizationsCount", myOrganizations.size());
+                model.addAttribute("myDonationsCount", myDonations.size());
+                model.addAttribute("myTotalDonations", myTotalDonations);
+                model.addAttribute("myUnreadNotifications", unreadNotifications);
+            });
+        }
+
+        return "dashboard";
     }
 
-    // ----------------------------------------------------------------
-    // PAGE D'ACCUEIL PUBLIQUE
-    // ----------------------------------------------------------------
     @GetMapping("/")
     public String home() {
         return "redirect:/dashboard";

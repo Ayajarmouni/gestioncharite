@@ -1,0 +1,19 @@
+<div class="row">
+    <div class="col-md-4 text-center">
+        <img th:src="${user.profilePicture} ?: '/img/default-avatar.png'"
+             class="rounded-circle img-fluid mb-3" style="width:150px">
+        <h4 th:text="${user.firstName + ' ' + user.lastName}"></h4>
+        <span class="badge bg-info" th:text="${user.role}"></span>
+    </div>
+    <div class="col-md-8">
+        <!-- Historique des dons -->
+        <h5>Historique des dons</h5>
+        <table class="table">
+            <tr th:each="donation : ${user.donationHistory}">
+                <td th:text="${donation.donationDate}"></td>
+                <td th:text="${donation.amount} + ' MAD'"></td>
+                <td th:text="${donation.paymentMethod}"></td>
+            </tr>
+        </table>
+    </div>
+</div>

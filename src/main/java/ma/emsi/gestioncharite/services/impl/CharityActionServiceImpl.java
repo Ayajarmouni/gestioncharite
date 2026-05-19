@@ -7,6 +7,8 @@ import ma.emsi.gestioncharite.repositories.DonationRepository;
 import lombok.RequiredArgsConstructor;
 import ma.emsi.gestioncharite.services.interfaces.CharityActionService;
 import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,7 +17,7 @@ import java.util.Optional;
 public class CharityActionServiceImpl implements CharityActionService {
 
     private final CharityActionRepository charityActionRepository;
-    private final DonationRepository donationRepository;
+    private final DonationRepository      donationRepository;
 
     @Override
     public CharityAction save(CharityAction action) {
@@ -33,23 +35,20 @@ public class CharityActionServiceImpl implements CharityActionService {
     }
 
     @Override
-    public List<CharityAction> findByOrganizationId(Long organizationId) {
-        return charityActionRepository.findByOrganizationId(organizationId);
-    }
-
-    @Override
     public List<CharityAction> findByCategoryId(Long categoryId) {
         return charityActionRepository.findByCategoryId(categoryId);
     }
 
     @Override
-    public List<CharityAction> findByStatut(StatutAction statut) {
-        return charityActionRepository.findByStatut(statut);
+    public List<CharityAction> search(String keyword) {
+        return charityActionRepository.findByTitleContainingIgnoreCase(keyword);
     }
 
+    /** NOUVEAU : recherche textuelle filtrée par catégorie */
     @Override
-    public List<CharityAction> search(String keyword) {
-        return charityActionRepository.findByTitreContainingIgnoreCase(keyword);
+    public List<CharityAction> searchByCategory(String keyword, Long categoryId) {
+        return charityActionRepository
+                .findByTitleContainingIgnoreCaseAndCategoryId(keyword, categoryId);
     }
 
     @Override
@@ -58,19 +57,19 @@ public class CharityActionServiceImpl implements CharityActionService {
     }
 
     @Override
-    public CharityAction archiver(Long id) {
+    public void archiver(Long id) {
         CharityAction action = charityActionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Action non trouvée"));
         action.setStatut(StatutAction.ARCHIVEE);
-        return charityActionRepository.save(action);
+        charityActionRepository.save(action);
     }
 
     @Override
-    public CharityAction terminer(Long id) {
+    public void terminer(Long id) {
         CharityAction action = charityActionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Action non trouvée"));
         action.setStatut(StatutAction.TERMINEE);
-        return charityActionRepository.save(action);
+        charityActionRepository.save(action);
     }
 
     @Override
@@ -80,10 +79,10 @@ public class CharityActionServiceImpl implements CharityActionService {
 
     @Override
     public void updateMontantActuel(Long actionId) {
-        Double total = donationRepository.sumMontantByCharityActionId(actionId);
+        BigDecimal total = donationRepository.sumAmountByCharityActionId(actionId);
         CharityAction action = charityActionRepository.findById(actionId)
                 .orElseThrow(() -> new RuntimeException("Action non trouvée"));
-        action.setMontantActuel(total != null ? total : 0.0);
+        action.setMontantActuel(total != null ? total : BigDecimal.ZERO);
         charityActionRepository.save(action);
     }
 }
