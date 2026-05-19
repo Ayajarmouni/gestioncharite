@@ -1,38 +1,34 @@
 package ma.emsi.gestioncharite.services.interfaces;
 
 import ma.emsi.gestioncharite.entities.CharityAction;
-import ma.emsi.gestioncharite.entities.CharityAction.StatutAction;
+
 import java.util.List;
 import java.util.Optional;
 
 public interface CharityActionService {
 
-    CharityAction save(CharityAction action);
-    // créer une action
+    List<CharityAction> findAll();
 
     Optional<CharityAction> findById(Long id);
 
-    List<CharityAction> findAll();
+    List<CharityAction> search(String keyword);
 
-    List<CharityAction> findByOrganizationId(Long organizationId);
-
+    /** NOUVEAU : filtrer par catégorie */
     List<CharityAction> findByCategoryId(Long categoryId);
 
-    List<CharityAction> findByStatut(StatutAction statut);
+    /** NOUVEAU : recherche textuelle + filtre catégorie */
+    List<CharityAction> searchByCategory(String keyword, Long categoryId);
 
-    List<CharityAction> search(String keyword);
-    // recherche par mot clé
+    CharityAction save(CharityAction action);
 
     CharityAction update(CharityAction action);
 
-    CharityAction archiver(Long id);
-    // archiver une action
-
-    CharityAction terminer(Long id);
-    // marquer comme terminée
-
     void delete(Long id);
 
+    void archiver(Long id);
+
+    void terminer(Long id);
+
+    /** Met à jour le montant collecté après chaque don */
     void updateMontantActuel(Long actionId);
-    // recalcule le montant collecté après un don
 }

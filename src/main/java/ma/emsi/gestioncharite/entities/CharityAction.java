@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,7 +23,7 @@ public class CharityAction {
     private Long id;
 
     @NotBlank
-    private String titre;
+    private String title;               // ← unifié en "title" (anglais) pour cohérence avec le reste du code
 
     @Column(columnDefinition = "TEXT")
     private String description;
@@ -31,14 +33,11 @@ public class CharityAction {
     private String lieu;
 
     @Positive
-    private Double objectifCollecte;
-    // montant cible en MAD
+    private BigDecimal objectifCollecte; // ← BigDecimal plus précis pour les montants
 
-    private Double montantActuel = 0.0;
-    // montant déjà collecté
+    private BigDecimal montantActuel = BigDecimal.ZERO;
 
     private String mediaUrl;
-    // URL image ou vidéo
 
     @Enumerated(EnumType.STRING)
     private StatutAction statut;
@@ -55,13 +54,14 @@ public class CharityAction {
     private Category category;
 
     @OneToMany(mappedBy = "charityAction", cascade = CascadeType.ALL)
+    @JsonIgnore
     private List<Donation> donations;
 
     @PrePersist
     public void prePersist() {
         this.createdAt = LocalDateTime.now();
         if (this.statut == null) this.statut = StatutAction.ACTIVE;
-        if (this.montantActuel == null) this.montantActuel = 0.0;
+        if (this.montantActuel == null) this.montantActuel = BigDecimal.ZERO;
     }
 
     public enum StatutAction {

@@ -3,6 +3,7 @@ package ma.emsi.gestioncharite.entities;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -46,6 +47,7 @@ public class Organization {
     private User admin;
 
     @OneToMany(mappedBy = "organization", cascade = CascadeType.ALL)
+    @JsonIgnore
     private List<CharityAction> actions;
 
     @PrePersist

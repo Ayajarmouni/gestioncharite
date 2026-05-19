@@ -1,5 +1,6 @@
 package ma.emsi.gestioncharite.controllers;
 
+import jakarta.transaction.Transactional;
 import ma.emsi.gestioncharite.entities.Organization;
 import ma.emsi.gestioncharite.entities.Organization.StatutOrganization;
 import ma.emsi.gestioncharite.entities.User;
@@ -77,6 +78,7 @@ public class OrganizationController {
     // DÉTAIL D'UNE ORGANISATION
     // ----------------------------------------------------------------
     @GetMapping("/{id}")
+    @Transactional
     public String detail(@PathVariable Long id, Model model) {
         Organization org = organizationService.findById(id)
                 .orElseThrow(() -> new RuntimeException("Organisation non trouvée"));
@@ -114,6 +116,19 @@ public class OrganizationController {
         organisation.setId(id);
         organizationService.update(organisation);
         return "redirect:/org/" + id + "?updated=true";
+    }
+
+    @PostMapping("/{id}/supprimer")
+    public String supprimer(@PathVariable Long id, Principal principal) {
+        Organization org = organizationService.findById(id)
+                .orElseThrow(() -> new RuntimeException("Organisation non trouvée"));
+
+        if (org.getAdmin() == null || !org.getAdmin().getEmail().equals(principal.getName())) {
+            return "redirect:/org";
+        }
+
+        organizationService.delete(id);
+        return "redirect:/org?deleted=true";
     }
 
     // ================================================================

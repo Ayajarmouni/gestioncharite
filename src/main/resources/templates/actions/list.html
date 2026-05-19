@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Actions caritatives — GestionCharité</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark" style="background: linear-gradient(135deg, #2e7d32, #43a047);">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/dashboard">
+            <i class="bi bi-heart-fill me-1"></i> GestionCharité
+        </a>
+    </div>
+</nav>
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-heart me-2 text-success"></i>Actions caritatives</h4>
+        <a th:href="@{/actions/new}" class="btn btn-success btn-sm"
+           sec:authorize="hasAnyRole('ADMIN_ORG','SUPER_ADMIN')">
+            <i class="bi bi-plus-circle me-1"></i> Nouvelle action
+        </a>
+    </div>
+
+    <!-- Barre de recherche et filtres -->
+    <form th:action="@{/actions}" method="get" class="card border-0 shadow-sm p-3 mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold">Recherche</label>
+                <input type="text" name="search" class="form-control"
+                       th:value="${search}" placeholder="Titre, description...">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Catégorie</label>
+                <select name="categoryId" class="form-select">
+                    <option value="">Toutes les catégories</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat.id}"
+                            th:text="${cat.nom}"
+                            th:selected="${cat.id == selectedCategoryId}">Catégorie</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-success w-100">
+                    <i class="bi bi-search me-1"></i> Filtrer
+                </button>
+                <a th:href="@{/actions}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x"></i>
+                </a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Aucun résultat -->
+    <div th:if="${#lists.isEmpty(actions)}" class="text-center text-muted py-5">
+        <i class="bi bi-search fs-1 d-block mb-3"></i>
+        <p>Aucune action trouvée.</p>
+    </div>
+
+    <!-- Grille des actions -->
+    <div class="row g-3" th:if="${!#lists.isEmpty(actions)}">
+        <div class="col-md-4" th:each="action : ${actions}">
+            <div class="card border-0 shadow-sm h-100">
+                <img th:if="${action.mediaUrl != null and !#strings.isEmpty(action.mediaUrl)}"
+                     th:src="${action.mediaUrl}"
+                     class="card-img-top" style="height:160px;object-fit:cover;" alt="Image">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h6 class="fw-bold mb-0" th:text="${action.title}">Titre</h6>
+                        <span class="badge"
+                              th:classappend="${action.statut.name() == 'ACTIVE'} ? 'bg-success' : 'bg-secondary'"
+                              th:text="${action.statut}">ACTIVE</span>
+                    </div>
+                    <p class="text-muted small mb-2"
+                       th:text="${#strings.abbreviate(action.description, 100)}">Description</p>
+                    <div class="small text-muted">
+                        <i class="bi bi-tag me-1"></i>
+                        <span th:text="${action.category?.nom ?: 'Non classée'}">Catégorie</span>
+                    </div>
+                    <!-- Mini barre de progression -->
+                    <div class="mt-2">
+                        <div class="d-flex justify-content-between small text-muted">
+                            <span th:text="${action.montantActuel + ' MAD'}">0</span>
+                            <span th:text="${action.objectifCollecte + ' MAD'}">0</span>
+                        </div>
+                        <div class="progress" style="height:6px;">
+                            <div class="progress-bar bg-success" role="progressbar"
+                                 th:style="'width: ' + ${action.objectifCollecte != null and action.objectifCollecte.compareTo(T(java.math.BigDecimal).ZERO) > 0 ? (action.montantActuel.multiply(T(java.math.BigDecimal).valueOf(100)).divide(action.objectifCollecte, 0, T(java.math.RoundingMode).HALF_UP).min(T(java.math.BigDecimal).valueOf(100))) : 0} + '%'">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-0">
+                    <a th:href="@{/actions/{id}(id=${action.id})}"
+                       class="btn btn-outline-success btn-sm w-100">
+                        Voir l'action <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
